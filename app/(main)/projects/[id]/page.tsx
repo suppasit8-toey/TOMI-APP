@@ -13,11 +13,11 @@ const stepsConfig = [
   {id:1, title:'วัดหน้างาน', hasDate:1, hasUser:1, hasAmt:1, hasFile:1}, 
   {id:2, title:'ใบตัดฟิล์ม', hasFile:1, rpt:1}, 
   {id:3, title:'ใบเสนอราคา', hasAmt:1, hasFile:1, rpt:1}, 
-  {id:4, title:'รับมัดจำ', hasDate:1, hasAmt:1, hasFile:1}, 
+  {id:4, title:'รับมัดจำ', hasDate:1, hasAmt:1, hasFile:1, hasDetail:1, rpt:1}, 
   {id:5, title:'ใช้ฟิล์ม (ตัดสต็อก)', rpt:1}, 
   {id:6, title:'คุมงานติดตั้ง', hasUser:1, hasAmt:1, hasFile:1, rpt:1}, 
   {id:7, title:'ค่าติดตั้ง', hasAmt:1, hasFile:1, hasDetail:1, rpt:1}, 
-  {id:8, title:'งวดสุดท้าย', hasDate:1, hasAmt:1, hasFile:1}, 
+  {id:8, title:'งวดสุดท้าย', hasDate:1, hasAmt:1, hasFile:1, hasDetail:1, rpt:1}, 
   {id:9, title:'ค่าใช้จ่ายอื่น', hasAmt:1, hasFile:1, hasDetail:1, rpt:1}
 ];
 
@@ -34,6 +34,7 @@ export default function ProjectDetailPage() {
   const [timeline, setTimeline] = useState<any[]>([]);
   const [userList, setUserList] = useState<any[]>([]);
   const [stocks, setStocks] = useState<any[]>([]);
+  const [clearedInfo, setClearedInfo] = useState<any>(null);
 
   // Modals
   const [showEdit, setShowEdit] = useState(false);
@@ -53,7 +54,21 @@ export default function ProjectDetailPage() {
     const { data: tData } = await supabase.from('project_transactions').select('*').eq('project_id', projectId).order('created_at', { ascending: true });
     const { data: uData } = await supabase.from('users').select('*');
     const { data: sData } = await supabase.from('stocks').select('*').gt('remaining_length', 0);
+    const { data: clrLogs } = await supabase.from('app_logs').select('*').eq('action_type', 'BILL_CLEARING').order('created_at', { ascending: false });
     
+    let foundClr: any = null;
+    if (clrLogs) {
+      for (const log of clrLogs) {
+        try {
+          const parsed = JSON.parse(log.description || '{}');
+          if (Array.isArray(parsed.project_ids) && parsed.project_ids.includes(projectId)) {
+            foundClr = parsed;
+            break;
+          }
+        } catch {}
+      }
+    }
+    setClearedInfo(foundClr);
     setProject(pData);
     setTimeline(tData || []);
     setUserList(uData || []);
@@ -75,7 +90,7 @@ export default function ProjectDetailPage() {
 
   const submitEditPrj = async () => {
     setLoading(true);
-    const { error } = await supabase.from('projects').update({
+    const updatePayload: any = {
       name: formEdit.name,
       customer_name: formEdit.customer_name,
       tel: formEdit.tel,
@@ -84,7 +99,11 @@ export default function ProjectDetailPage() {
       folder_before_url: formEdit.folder_before_url,
       folder_after_url: formEdit.folder_after_url,
       updated_at: new Date().toISOString()
-    }).eq('id', projectId);
+    };
+    if (formEdit.date) {
+      updatePayload.created_at = new Date(formEdit.date + 'T12:00:00').toISOString();
+    }
+    const { error } = await supabase.from('projects').update(updatePayload).eq('id', projectId);
     
     setLoading(false);
     if (error) return Swal.fire('ผิดพลาด', error.message, 'error');
@@ -178,7 +197,9 @@ export default function ProjectDetailPage() {
         });
 
         // Add to Accounts if it's income/expense and amount > 0
-        if (type && amount > 0) {
+        // ยกเว้น วัดหน้างาน (1) และ คุมงานติดตั้ง (6) ที่จะรอตัดเข้าบัญชีรายจ่ายเมื่อกดเคลียร์บิลเท่านั้น
+        const isPendingClearingStage = [1, 6].includes(modalAct.stg);
+        if (type && amount > 0 && !isPendingClearingStage) {
           await supabase.from('accounts').insert({
             id: 'ACC_PJ_' + new Date().getTime(),
             transaction_date: formAct.date,
@@ -326,6 +347,11 @@ export default function ProjectDetailPage() {
           <ArrowLeft weight="bold" className="mr-2" /> กลับ
         </button>
         <div className="flex items-center gap-2">
+          {clearedInfo && (
+            <span className="text-xs py-1 px-3 shadow-xs rounded-full font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+              🏷️ เคลียร์วัด/คุมงานแล้ว ({clearedInfo.clear_date})
+            </span>
+          )}
           <span className={`text-sm py-1 px-3 shadow-sm rounded-full font-bold ${getStatusColor(project.status)}`}>{project.status}</span>
           <button onClick={() => { setManualStatusValue(project.status); setShowManualStatus(true); }} className="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center transition">
             <PencilSimple weight="bold" />
@@ -337,7 +363,11 @@ export default function ProjectDetailPage() {
         <div className="mb-6 relative">
           <div className="flex justify-between items-start mb-2">
             <h1 className="text-2xl font-black text-slate-800">{project.name}</h1>
-            <button onClick={() => { setFormEdit(project); setShowEdit(true); }} className="w-10 h-10 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center hover:bg-blue-100 transition shadow-sm">
+            <button onClick={() => {
+              const dateStr = project.created_at ? new Date(project.created_at).toISOString().split('T')[0] : new Date().toISOString().split('T')[0];
+              setFormEdit({ ...project, date: dateStr });
+              setShowEdit(true);
+            }} className="w-10 h-10 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center hover:bg-blue-100 transition shadow-sm">
               <PencilSimple weight="bold" className="text-lg" />
             </button>
           </div>
@@ -376,6 +406,8 @@ export default function ProjectDetailPage() {
           {stepsConfig.map((s, idx) => {
             const stepTrans = timeline.filter(t => t.stage_name.includes(s.title));
             const hasStep = stepTrans.length > 0;
+            const isClearingStage = [1, 6].includes(s.id);
+            const isLockedByClearing = isClearingStage && Boolean(clearedInfo);
             return (
               <div key={s.id} className="relative pl-8 pb-2 border-l-2 border-slate-200 last:border-0">
                 <div className={`absolute -left-[17px] top-0 w-8 h-8 rounded-full border-4 border-white shadow-sm flex items-center justify-center font-bold text-white text-xs transition-all z-10 ${hasStep ? 'bg-green-500 scale-110' : 'bg-slate-300'}`}>
@@ -383,11 +415,24 @@ export default function ProjectDetailPage() {
                 </div>
                 <div className="bg-white border border-slate-100 rounded-xl p-4 shadow-sm hover:shadow-md transition group">
                   <div className="flex justify-between items-center mb-3">
-                    <h4 className="font-bold text-slate-700 group-hover:text-blue-600 transition">{s.title}</h4>
-                    {(!hasStep || s.rpt) && project.status !== 'ยกเลิก' && (
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <h4 className="font-bold text-slate-700 group-hover:text-blue-600 transition">{s.title}</h4>
+                      {isClearingStage && hasStep && (
+                        clearedInfo ? (
+                          <span className="text-[11px] bg-emerald-50 text-emerald-700 border border-emerald-200 px-2 py-0.5 rounded-full font-bold">
+                            ✅ เคลียร์บิลแล้ว ({clearedInfo.clear_date})
+                          </span>
+                        ) : (
+                          <span className="text-[11px] bg-amber-50 text-amber-700 border border-amber-200 px-2 py-0.5 rounded-full font-bold">
+                            ⏳ รอจ่าย (รอบเคลียร์บิล)
+                          </span>
+                        )
+                      )}
+                    </div>
+                    {(!hasStep || s.rpt) && project.status !== 'ยกเลิก' && !isLockedByClearing && (
                       <button onClick={() => {
                         setModalAct({ ...s, open: true, stg: s.id });
-                        setFormAct({ date: new Date().toISOString().split('T')[0], amount: 0, detail: s.title, stageName: s.title });
+                        setFormAct({ date: new Date().toISOString().split('T')[0], amount: 0, detail: s.title, stageName: s.title, noExpense: false, vat: false, refUserId: '' });
                         setFormFilms([{stock_id:'', amount_used:0}]);
                         setFileRaw(null);
                       }} className="text-xs bg-blue-50 text-blue-600 hover:bg-blue-100 px-3 py-1.5 rounded-full font-bold transition flex items-center gap-1">
@@ -418,9 +463,13 @@ export default function ProjectDetailPage() {
                               {t.ref_user_id && <span className="flex items-center gap-1 bg-white border px-1.5 py-0.5 rounded text-slate-500"><User weight="fill" className="text-blue-400" /> {t.ref_user_id}</span>}
                               <span>{t.action_date}</span>
                             </div>
-                            <button onClick={() => deleteTransaction(t)} className="text-red-400 hover:text-red-600 hover:bg-red-50 p-1.5 rounded-md transition flex items-center gap-1 font-bold">
-                               <Trash weight="bold" /> ลบ
-                            </button>
+                            {!isLockedByClearing ? (
+                              <button onClick={() => deleteTransaction(t)} className="text-red-400 hover:text-red-600 hover:bg-red-50 p-1.5 rounded-md transition flex items-center gap-1 font-bold">
+                                 <Trash weight="bold" /> ลบ
+                              </button>
+                            ) : (
+                              <span className="text-[10px] text-emerald-600 font-bold">ล็อกรายการ (เคลียร์บิลแล้ว)</span>
+                            )}
                           </div>
                         </div>
                       ))}
@@ -442,6 +491,8 @@ export default function ProjectDetailPage() {
             <h3 className="font-bold text-xl mb-4 text-slate-800">แก้ไขข้อมูล</h3>
             <label className="block text-sm font-semibold text-slate-700 mb-1">ชื่อโปรเจกต์</label>
             <input value={formEdit.name || ''} onChange={e=>setFormEdit({...formEdit, name:e.target.value})} className="w-full border rounded-xl px-3 py-2 text-sm mb-3 outline-none focus:border-blue-500" />
+            <label className="block text-sm font-semibold text-slate-700 mb-1">วันที่โปรเจกต์</label>
+            <input type="date" value={formEdit.date || ''} onChange={e=>setFormEdit({...formEdit, date:e.target.value})} className="w-full border rounded-xl px-3 py-2 text-sm mb-3 outline-none focus:border-blue-500" />
             <label className="block text-sm font-semibold text-slate-700 mb-1">ลูกค้า</label>
             <input value={formEdit.customer_name || ''} onChange={e=>setFormEdit({...formEdit, customer_name:e.target.value})} className="w-full border rounded-xl px-3 py-2 text-sm mb-3 outline-none focus:border-blue-500" />
             <label className="block text-sm font-semibold text-slate-700 mb-1">ลิงก์รูปก่อนติดตั้ง</label>
@@ -528,7 +579,7 @@ export default function ProjectDetailPage() {
                  {modalAct.stg === 9 && (
                     <div className="mb-4 p-3 bg-gray-50 rounded-xl border cursor-pointer hover:bg-gray-100" onClick={() => setFormAct({...formAct, noExpense: !formAct.noExpense})}>
                       <label className="flex items-center cursor-pointer pointer-events-none">
-                        <input type="checkbox" checked={formAct.noExpense} readOnly className="w-5 h-5 mr-3 rounded" />
+                        <input type="checkbox" checked={Boolean(formAct.noExpense)} readOnly className="w-5 h-5 mr-3 rounded" />
                         <span className="font-bold text-slate-700">ไม่มีค่าใช้จ่ายเพิ่มเติม (จบงาน)</span>
                       </label>
                     </div>
@@ -548,7 +599,7 @@ export default function ProjectDetailPage() {
                          <input type="number" value={formAct.amount ?? ''} onChange={e=>setFormAct({...formAct, amount:e.target.value})} className="w-full border rounded-xl px-3 py-2 text-xl font-bold outline-none" />
                          {modalAct.stg === 3 && (
                            <label className="flex items-center mt-2 p-2 bg-gray-50 rounded border border-dashed cursor-pointer">
-                             <input type="checkbox" checked={formAct.vat} onChange={e=>setFormAct({...formAct, vat:e.target.checked})} className="mr-2" /> <span className="text-sm">บวก VAT 7%</span>
+                             <input type="checkbox" checked={Boolean(formAct.vat)} onChange={e=>setFormAct({...formAct, vat:e.target.checked})} className="mr-2" /> <span className="text-sm">บวก VAT 7%</span>
                            </label>
                          )}
                        </div>

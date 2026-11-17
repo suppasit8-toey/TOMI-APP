@@ -89,16 +89,16 @@ export default function StockPage() {
       id: 'ACC' + id,
       transaction_date: form.date,
       type: 'Expense',
-      category: 'ซื้อสินค้า (Stock)',
-      detail: `ซื้อ ${form.brand} ${form.code}`,
+      category: 'ซื้อฟิล์มเพิ่มสต๊อก',
+      detail: `ซื้อฟิล์มเพิ่มสต๊อก ${form.brand} ${form.code}`,
       amount: price,
       created_by: user?.name
     });
 
-    await supabase.from('app_logs').insert({ action_by: user?.name, action_type: 'ADD_STOCK', description: `เพิ่มสต็อก ${form.code}`, ref_id: id });
+    await supabase.from('app_logs').insert({ action_by: user?.name, action_type: 'ADD_STOCK', description: `ซื้อฟิล์มเพิ่มสต๊อก ${form.code}`, ref_id: id });
 
     setLoading(false);
-    Swal.fire('สำเร็จ', 'เพิ่มสต็อกเรียบร้อย', 'success');
+    Swal.fire('สำเร็จ', 'บันทึกซื้อฟิล์มเพิ่มสต๊อกเรียบร้อย', 'success');
     setShowAdd(false);
     setForm({ date: new Date().toISOString().split('T')[0], brand: '', code: '', type: '', price: '', width: '152', length: '30' });
     loadData();
@@ -169,7 +169,7 @@ export default function StockPage() {
           </div>
         </div>
         <button onClick={() => setShowAdd(true)} className="bg-blue-600 text-white py-2.5 px-5 rounded-xl font-bold shadow-lg shadow-blue-200 gap-2 flex items-center hover:-translate-y-0.5 transition hover:bg-blue-700 whitespace-nowrap w-full md:w-auto justify-center">
-          <Plus weight="bold" className="text-lg" /> เพิ่มสต็อก
+          <Plus weight="bold" className="text-lg" /> ซื้อฟิล์มเพิ่มสต๊อก
         </button>
       </div>
 
@@ -388,8 +388,8 @@ export default function StockPage() {
                 <Scroll weight="fill" className="text-blue-600" />
               </div>
               <div>
-                <h3 className="font-bold text-xl text-slate-800">เพิ่มสต็อกม้วนใหม่</h3>
-                <p className="text-xs text-slate-400 font-medium">บันทึกฟิล์มม้วนใหม่เข้าระบบ</p>
+                <h3 className="font-bold text-xl text-slate-800">ซื้อฟิล์มเพิ่มสต๊อก</h3>
+                <p className="text-xs text-slate-400 font-medium">บันทึกการซื้อฟิล์มม้วนใหม่เข้าระบบและตัดจ่ายบัญชี</p>
               </div>
             </div>
             
@@ -448,7 +448,7 @@ export default function StockPage() {
             <div className="flex gap-3 mt-8 pt-4 border-t border-slate-100">
               <button onClick={() => setShowAdd(false)} className="flex-1 font-bold py-3 bg-slate-100 text-slate-600 rounded-xl hover:bg-slate-200 transition">ยกเลิก</button>
               <button disabled={loading} onClick={submitAdd} className="flex-1 font-bold py-3 bg-blue-600 text-white rounded-xl shadow-md shadow-blue-200 hover:bg-blue-700 transition disabled:opacity-50 flex items-center justify-center gap-2">
-                <Plus weight="bold" /> นำเข้าสต็อก
+                <Plus weight="bold" /> ซื้อฟิล์มเพิ่มสต๊อก
               </button>
             </div>
           </div>

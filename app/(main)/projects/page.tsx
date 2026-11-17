@@ -25,13 +25,31 @@ export default function ProjectsPage() {
   const [loading, setLoading] = useState(true);
   const [showAdd, setShowAdd] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
-  const [form, setForm] = useState({ name: '', tel: '', note: '' });
+  const [form, setForm] = useState({ name: '', tel: '', note: '', date: new Date().toISOString().split('T')[0] });
   const [editModal, setEditModal] = useState<any>(null);
   const [menuOpenId, setMenuOpenId] = useState<string | null>(null);
+  const [clearedMap, setClearedMap] = useState<Record<string, string>>({});
 
   const loadData = async () => {
     setLoading(true);
-    const { data } = await supabase.from('projects').select('*').order('created_at', { ascending: false });
+    const [{ data }, { data: clrLogs }] = await Promise.all([
+      supabase.from('projects').select('*').order('created_at', { ascending: false }),
+      supabase.from('app_logs').select('*').eq('action_type', 'BILL_CLEARING').order('created_at', { ascending: false })
+    ]);
+    const cMap: Record<string, string> = {};
+    if (clrLogs) {
+      for (const row of clrLogs) {
+        try {
+          const parsed = JSON.parse(row.description || '{}');
+          if (Array.isArray(parsed.project_ids)) {
+            parsed.project_ids.forEach((pid: string) => {
+              if (!cMap[pid]) cMap[pid] = parsed.clear_date || '';
+            });
+          }
+        } catch {}
+      }
+    }
+    setClearedMap(cMap);
     setProjects(data || []);
     setLoading(false);
   };
@@ -44,11 +62,21 @@ export default function ProjectsPage() {
   const submitPrj = async () => {
     if (!form.name) return Swal.fire('เตือน', 'กรุณาระบุชื่อโปรเจกต์', 'warning');
     const id = 'PJ' + new Date().getTime();
-    const { error } = await supabase.from('projects').insert({ id, name: form.name, tel: form.tel, note: form.note, status: 'ใหม่' });
+    const createdAtIso = form.date ? new Date(form.date + 'T12:00:00').toISOString() : new Date().toISOString();
+    const { error } = await supabase.from('projects').insert({
+      id,
+      name: form.name,
+      tel: form.tel,
+      note: form.note,
+      status: 'ใหม่',
+      created_at: createdAtIso
+    });
     if (error) return Swal.fire('ผิดพลาด', error.message, 'error');
     await supabase.from('app_logs').insert({ action_by: user?.name, action_type: 'CREATE', description: `สร้างโปรเจกต์ ${form.name}`, ref_id: id });
     Swal.fire('สำเร็จ', 'สร้างโปรเจกต์เรียบร้อย', 'success');
-    setShowAdd(false); setForm({ name: '', tel: '', note: '' }); loadData();
+    setShowAdd(false);
+    setForm({ name: '', tel: '', note: '', date: new Date().toISOString().split('T')[0] });
+    loadData();
   };
 
   const deletePrj = async (p: any) => {
@@ -61,13 +89,23 @@ export default function ProjectsPage() {
   };
 
   const openEdit = (p: any) => {
-    setEditModal({ id: p.id, name: p.name, tel: p.tel || '', note: p.note || '', status: p.status });
+    const dateStr = p.created_at ? new Date(p.created_at).toISOString().split('T')[0] : new Date().toISOString().split('T')[0];
+    setEditModal({ id: p.id, name: p.name, tel: p.tel || '', note: p.note || '', status: p.status, date: dateStr });
     setMenuOpenId(null);
   };
 
   const submitEdit = async () => {
     if (!editModal) return;
-    const { error } = await supabase.from('projects').update({ name: editModal.name, tel: editModal.tel, note: editModal.note, status: editModal.status }).eq('id', editModal.id);
+    const createdAtIso = editModal.date ? new Date(editModal.date + 'T12:00:00').toISOString() : undefined;
+    const updatePayload: any = {
+      name: editModal.name,
+      tel: editModal.tel,
+      note: editModal.note,
+      status: editModal.status,
+      updated_at: new Date().toISOString()
+    };
+    if (createdAtIso) updatePayload.created_at = createdAtIso;
+    const { error } = await supabase.from('projects').update(updatePayload).eq('id', editModal.id);
     if (error) return Swal.fire('ผิดพลาด', error.message, 'error');
     Swal.fire('บันทึกแล้ว', '', 'success'); setEditModal(null); loadData();
   };
@@ -166,7 +204,16 @@ export default function ProjectsPage() {
           <div key={p.id} className="bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-slate-100 hover:border-blue-300 hover:shadow-md transition group relative min-w-0">
             <div className="flex justify-between items-start mb-3 min-w-0">
               <h3 onClick={() => router.push(`/projects/${p.id}`)} className="font-bold text-lg text-slate-800 leading-tight flex-1 mr-2 group-hover:text-blue-600 transition truncate cursor-pointer min-w-0">{p.name}</h3>
-              <div className="flex items-center gap-2 shrink-0">
+              <div className="flex items-center gap-1.5 shrink-0 flex-wrap justify-end">
+                {clearedMap[p.id] ? (
+                  <span className="px-2 py-1 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 whitespace-nowrap">
+                    🏷️ เคลียร์แล้ว ({formatDate(clearedMap[p.id])})
+                  </span>
+                ) : p.status === 'เสร็จสิ้น' ? (
+                  <span className="px-2 py-1 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200 whitespace-nowrap">
+                    ⏳ รอเคลียร์บิล
+                  </span>
+                ) : null}
                 <span className={`px-2 py-1 rounded-full text-[11px] font-bold whitespace-nowrap ${getStatusColor(p.status)}`}>{p.status}</span>
                 <button onClick={(e) => { e.stopPropagation(); setMenuOpenId(menuOpenId === p.id ? null : p.id); }} className="text-slate-400 hover:text-slate-600 p-1 rounded-lg hover:bg-slate-100 transition">
                   <DotsThreeVertical weight="bold" className="text-lg" />
@@ -188,7 +235,17 @@ export default function ProjectsPage() {
             
             <div className="space-y-2 mb-4 cursor-pointer" onClick={() => router.push(`/projects/${p.id}`)}>
               <div className="text-sm text-gray-500 flex items-center"><Phone weight="fill" className="mr-2 text-gray-400" /> {p.tel || '-'}</div>
-              <div className="text-xs text-gray-400 flex items-center"><CalendarBlank weight="fill" className="mr-2" /> สร้าง: {formatDate(p.created_at)}</div>
+              <div className="text-xs text-gray-400 flex items-center gap-2">
+                <span className="flex items-center"><CalendarBlank weight="fill" className="mr-2" /> สร้าง: {formatDate(p.created_at)}</span>
+                <button
+                  type="button"
+                  onClick={(e) => { e.stopPropagation(); openEdit(p); }}
+                  className="text-slate-400 hover:text-blue-600 hover:bg-blue-50 p-1 rounded-md transition flex items-center gap-0.5 text-[10px] font-bold"
+                  title="แก้ไขวันที่โปรเจกต์"
+                >
+                  <PencilSimple weight="bold" /> แก้ไขวันที่
+                </button>
+              </div>
               {p.note && (
                 <div className="text-xs text-slate-500 bg-slate-50 rounded-lg p-2 border border-slate-100 line-clamp-2 mt-1">
                   📝 {p.note}
@@ -236,6 +293,8 @@ export default function ProjectsPage() {
             </div>
             <label className="block text-sm font-semibold text-slate-700 mb-1 mt-3">ชื่อโปรเจกต์ <span className="text-red-500">*</span></label>
             <input value={form.name} onChange={e=>setForm({...form, name: e.target.value})} className="w-full border border-slate-200 rounded-xl px-4 py-2.5 outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-100 transition text-base" placeholder="ระบุชื่อโปรเจกต์" />
+            <label className="block text-sm font-semibold text-slate-700 mb-1 mt-4">วันที่สร้างโปรเจกต์</label>
+            <input type="date" value={form.date || ''} onChange={e=>setForm({...form, date: e.target.value})} className="w-full border border-slate-200 rounded-xl px-4 py-2.5 outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-100 transition text-base" />
             <label className="block text-sm font-semibold text-slate-700 mb-1 mt-4">เบอร์โทรศัพท์</label>
             <input value={form.tel} onChange={e=>setForm({...form, tel: e.target.value})} className="w-full border border-slate-200 rounded-xl px-4 py-2.5 outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-100 transition text-base" placeholder="0xx-xxx-xxxx" />
             <label className="block text-sm font-semibold text-slate-700 mb-1 mt-4">หมายเหตุ (Note)</label>
@@ -263,6 +322,8 @@ export default function ProjectsPage() {
             </div>
             <label className="block text-sm font-semibold text-slate-700 mb-1 mt-3">ชื่อโปรเจกต์</label>
             <input value={editModal.name} onChange={e=>setEditModal({...editModal, name: e.target.value})} className="w-full border border-slate-200 rounded-xl px-4 py-2.5 outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-100 transition text-base" />
+            <label className="block text-sm font-semibold text-slate-700 mb-1 mt-4">วันที่สร้างโปรเจกต์</label>
+            <input type="date" value={editModal.date || ''} onChange={e=>setEditModal({...editModal, date: e.target.value})} className="w-full border border-slate-200 rounded-xl px-4 py-2.5 outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-100 transition text-base" />
             <label className="block text-sm font-semibold text-slate-700 mb-1 mt-4">เบอร์โทรศัพท์</label>
             <input value={editModal.tel} onChange={e=>setEditModal({...editModal, tel: e.target.value})} className="w-full border border-slate-200 rounded-xl px-4 py-2.5 outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-100 transition text-base" />
             <label className="block text-sm font-semibold text-slate-700 mb-1 mt-4">สถานะ</label>
