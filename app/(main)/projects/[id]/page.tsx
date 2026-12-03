@@ -387,17 +387,16 @@ export default function ProjectDetailPage() {
           </div>
         </div>
 
-        {/* Financial Summary */}
-        <div className="bg-slate-900 text-white p-6 rounded-2xl mb-8 flex justify-between items-center shadow-xl relative overflow-hidden">
-          <div className="absolute inset-0 bg-gradient-to-r from-slate-800 to-slate-900 z-0"></div>
-          <div className="absolute right-0 bottom-0 opacity-10 transform translate-x-4 translate-y-4"><Coins weight="fill" className="text-8xl" /></div>
+        {/* Financial Summary (2027 Soft Eye-Friendly Style) */}
+        <div className="bg-gradient-to-br from-emerald-50/90 via-teal-50/50 to-blue-50/50 border border-emerald-200/80 p-5 sm:p-6 rounded-3xl mb-8 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 shadow-sm relative overflow-hidden">
+          <div className="absolute right-0 bottom-0 opacity-10 transform translate-x-4 translate-y-4 text-emerald-600"><Coins weight="fill" className="text-8xl" /></div>
           <div className="relative z-10">
-            <div className="text-xs text-slate-400 font-medium uppercase tracking-wider mb-1">กำไรสุทธิ</div>
-            <div className="text-4xl font-bold text-green-400 shadow-black drop-shadow-md">{fmt(project.net_profit)}</div>
+            <div className="text-xs text-emerald-800 font-bold uppercase tracking-wider mb-1">กำไรสุทธิโปรเจกต์นี้</div>
+            <div className="text-3xl sm:text-4xl font-black text-emerald-700">฿{fmt(project.net_profit)}</div>
           </div>
-          <div className="text-right text-xs relative z-10 space-y-1 font-medium bg-white/10 p-3 rounded-lg backdrop-blur-sm border border-white/5">
-            <div className="text-green-300 flex items-center justify-end gap-2">รับ <span className="text-white font-bold text-base">{fmt(project.total_income)}</span></div>
-            <div className="text-red-300 flex items-center justify-end gap-2">จ่าย <span className="text-white font-bold text-base">{fmt(project.total_expense)}</span></div>
+          <div className="w-full sm:w-auto text-right text-xs relative z-10 space-y-1.5 font-medium bg-white/90 p-3.5 rounded-2xl border border-emerald-200/60 shadow-2xs flex sm:block justify-between items-center sm:space-y-1.5">
+            <div className="text-slate-500 flex items-center sm:justify-end gap-1.5">รายรับ <span className="text-emerald-700 font-black text-sm sm:text-base">+฿{fmt(project.total_income)}</span></div>
+            <div className="text-slate-500 flex items-center sm:justify-end gap-1.5">ค่าใช้จ่าย <span className="text-red-600 font-black text-sm sm:text-base">-฿{fmt(project.total_expense)}</span></div>
           </div>
         </div>
 

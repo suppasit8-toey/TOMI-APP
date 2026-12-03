@@ -1034,42 +1034,72 @@ export default function AccountsPage() {
         </div>
 
         {/* Tab Switcher */}
-        <div className="flex gap-2 bg-slate-100 p-1.5 rounded-xl">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 bg-slate-100 p-1.5 rounded-2xl">
           <button
             onClick={() => setActiveTab('clearing')}
-            className={`flex-1 py-2.5 px-4 rounded-lg text-sm font-bold transition flex items-center justify-center gap-2 cursor-pointer ${
+            className={`py-2.5 px-3 sm:px-4 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 cursor-pointer ${
               activeTab === 'clearing'
                 ? 'bg-white text-slate-800 shadow-sm'
                 : 'text-slate-500 hover:text-slate-700'
             }`}
           >
-            <Coins weight={activeTab === 'clearing' ? 'fill' : 'bold'} className="text-lg text-amber-500" />
-            ระบบเคลียร์บัญชี & แบ่งปันผล (3 ขั้นตอน)
+            <Coins weight={activeTab === 'clearing' ? 'fill' : 'bold'} className="text-base sm:text-lg text-amber-500 shrink-0" />
+            <span className="truncate">เคลียร์บิล & แบ่งปันผล (3 ขั้นตอน)</span>
             {readyToClearGroups.length > 0 && (
-              <span className="bg-amber-500 text-white text-[11px] px-2 py-0.5 rounded-full font-black">
+              <span className="bg-amber-500 text-white text-[10px] sm:text-[11px] px-2 py-0.5 rounded-full font-black shrink-0">
                 {readyToClearGroups.length}
               </span>
             )}
           </button>
           <button
             onClick={() => setActiveTab('transactions')}
-            className={`flex-1 py-2.5 px-4 rounded-lg text-sm font-bold transition flex items-center justify-center gap-2 cursor-pointer ${
+            className={`py-2.5 px-3 sm:px-4 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 cursor-pointer ${
               activeTab === 'transactions'
                 ? 'bg-white text-slate-800 shadow-sm'
                 : 'text-slate-500 hover:text-slate-700'
             }`}
           >
-            <Receipt weight={activeTab === 'transactions' ? 'fill' : 'bold'} className="text-lg text-blue-600" />
-            รายการเดินบัญชี (รายรับ-รายจ่าย)
+            <Receipt weight={activeTab === 'transactions' ? 'fill' : 'bold'} className="text-base sm:text-lg text-blue-600 shrink-0" />
+            <span className="truncate">รายการเดินบัญชี (รายรับ-รายจ่าย)</span>
           </button>
         </div>
+
+        {/* Mobile Quick Jump Pills for 3-Step Clearing */}
+        {activeTab === 'clearing' && (
+          <div className="flex md:hidden items-center gap-1.5 overflow-x-auto no-scrollbar pt-1">
+            <a
+              href="#step-1-labor"
+              className="shrink-0 bg-blue-50 text-blue-700 border border-blue-200 px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1 active:scale-95 transition"
+            >
+              1️⃣ เคลียร์วัด/คุมงาน
+            </a>
+            <a
+              href="#step-2-bank"
+              className="shrink-0 bg-indigo-50 text-indigo-700 border border-indigo-200 px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1 active:scale-95 transition"
+            >
+              2️⃣ เทียบยอดธนาคาร (Drift)
+            </a>
+            <a
+              href="#step-3-dividend"
+              className="shrink-0 bg-emerald-50 text-emerald-700 border border-emerald-200 px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1 active:scale-95 transition"
+            >
+              3️⃣ แบ่งปันผล 50:50
+            </a>
+            <a
+              href="#step-4-history"
+              className="shrink-0 bg-purple-50 text-purple-700 border border-purple-200 px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1 active:scale-95 transition"
+            >
+              🕒 ประวัติ & PDF
+            </a>
+          </div>
+        )}
       </div>
 
       {activeTab === 'clearing' ? (
         /* ==================== CLEARING & DIVIDEND WORKFLOW ==================== */
-        <div className="space-y-6 no-print">
+        <div className="space-y-5 sm:space-y-6 no-print">
           {/* ==================== SECTION 1: เคลียร์วัดหน้างาน & คุมงานติดตั้ง ==================== */}
-          <div className="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200">
+          <div id="step-1-labor" className="bg-white rounded-3xl p-4 sm:p-6 shadow-sm border border-slate-200 scroll-mt-20">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100 mb-5">
               <div className="flex items-start gap-3">
                 <div className="w-10 h-10 rounded-2xl bg-blue-600 text-white font-black flex items-center justify-center shrink-0 text-lg shadow-sm">
@@ -1389,16 +1419,16 @@ export default function AccountsPage() {
           </div>
 
           {/* ==================== SECTION 2 & SECTION 3 SIDE BY SIDE ==================== */}
-          <div className="grid lg:grid-cols-2 gap-6">
+          <div className="grid lg:grid-cols-2 gap-5 sm:gap-6">
             {/* ==================== SECTION 2: เคลียร์เงินภาพรวม (เช็คแอปธนาคาร & ปรับยอด Drift) ==================== */}
-            <div className="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200 flex flex-col justify-between">
+            <div id="step-2-bank" className="bg-white rounded-3xl p-4 sm:p-6 shadow-sm border border-slate-200 flex flex-col justify-between scroll-mt-20">
               <div>
                 <div className="flex items-start gap-3 pb-4 border-b border-slate-100 mb-5">
                   <div className="w-10 h-10 rounded-2xl bg-indigo-600 text-white font-black flex items-center justify-center shrink-0 text-lg shadow-sm">
                     2
                   </div>
                   <div>
-                    <h3 className="text-lg font-black text-slate-800">
+                    <h3 className="text-base sm:text-lg font-black text-slate-800">
                       เคลียร์เงินภาพรวม (เทียบยอดแอปธนาคารจริง)
                     </h3>
                     <p className="text-xs text-slate-500 mt-0.5">
@@ -1408,16 +1438,16 @@ export default function AccountsPage() {
                 </div>
 
                 <div className="space-y-4">
-                  <div className="bg-slate-900 text-white p-4 rounded-2xl flex items-center justify-between">
+                  <div className="bg-gradient-to-br from-indigo-50/90 to-blue-50/60 border border-indigo-200/80 p-3.5 sm:p-4 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                     <div>
-                      <span className="text-xs text-slate-400 font-bold uppercase block">
+                      <span className="text-xs text-indigo-900 font-bold uppercase block">
                         ยอดคงเหลือที่คำนวณจากในระบบตอนนี้
                       </span>
-                      <span className="text-[11px] text-slate-400">
+                      <span className="text-[11px] text-slate-500 block">
                         (รายรับสะสม ฿{fmt(allTimeIncome)} - รายจ่ายสะสม ฿{fmt(allTimeExpense)})
                       </span>
                     </div>
-                    <span className="text-2xl font-black text-emerald-400">฿{fmt(allTimeNetBalance)}</span>
+                    <span className="text-2xl font-black text-indigo-700">฿{fmt(allTimeNetBalance)}</span>
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -1448,16 +1478,17 @@ export default function AccountsPage() {
                     </label>
                     <input
                       type="number"
+                      inputMode="decimal"
                       value={actualBankBalance}
                       onChange={e => setActualBankBalance(e.target.value)}
                       placeholder="กรอกตัวเลขเงินในแอปธนาคารจริง..."
-                      className="w-full border-2 border-indigo-200 rounded-2xl px-4 py-3 font-black text-2xl text-indigo-950 outline-none focus:border-indigo-600 bg-indigo-50/30"
+                      className="w-full border-2 border-indigo-200 rounded-2xl px-4 py-3 font-black text-xl sm:text-2xl text-indigo-950 outline-none focus:border-indigo-600 bg-indigo-50/30"
                     />
                   </div>
 
                   {parsedBankBalance !== null && (
                     <div
-                      className={`p-4 rounded-2xl border-2 space-y-2 ${
+                      className={`p-3.5 sm:p-4 rounded-2xl border-2 space-y-2 ${
                         driftAmount === 0
                           ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
                           : driftAmount > 0
@@ -1465,7 +1496,7 @@ export default function AccountsPage() {
                           : 'bg-amber-50 border-amber-300 text-amber-900'
                       }`}
                     >
-                      <div className="flex justify-between items-center">
+                      <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-1.5">
                         <div>
                           <span className="text-xs font-bold uppercase block opacity-80">
                             ผลต่าง / ยอดดริฟต์ (Drift = ธนาคารจริง - ระบบ)
@@ -1478,7 +1509,7 @@ export default function AccountsPage() {
                               : '📉 เงินในธนาคารจริง น้อยกว่า ในระบบ'}
                           </span>
                         </div>
-                        <div className="text-2xl font-black">
+                        <div className="text-xl sm:text-2xl font-black">
                           {driftAmount > 0 ? '+' : ''}
                           {fmt(driftAmount)} ฿
                         </div>
@@ -1518,14 +1549,14 @@ export default function AccountsPage() {
             </div>
 
             {/* ==================== SECTION 3: แบ่งเงินปันผล (เก็บสำรอง 50,000++ แบ่ง 2 ก้อน 50:50) ==================== */}
-            <div className="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200 flex flex-col justify-between">
+            <div id="step-3-dividend" className="bg-white rounded-3xl p-4 sm:p-6 shadow-sm border border-slate-200 flex flex-col justify-between scroll-mt-20">
               <div>
                 <div className="flex items-start gap-3 pb-4 border-b border-slate-100 mb-5">
                   <div className="w-10 h-10 rounded-2xl bg-emerald-600 text-white font-black flex items-center justify-center shrink-0 text-lg shadow-sm">
                     3
                   </div>
                   <div>
-                    <h3 className="text-lg font-black text-slate-800">
+                    <h3 className="text-base sm:text-lg font-black text-slate-800">
                       แบ่งเงินปันผล (เก็บในบัญชี 50,000++ บาท)
                     </h3>
                     <p className="text-xs text-slate-500 mt-0.5">
@@ -1579,7 +1610,7 @@ export default function AccountsPage() {
                           <span className="text-slate-500 font-medium">ขั้นต่ำที่ต้องเก็บไว้ในบัญชี:</span>
                           <span className="font-bold text-emerald-700">฿{fmt(MIN_RESERVE_BALANCE)}++ บาท</span>
                         </div>
-                        <div className="flex justify-between pt-1 border-t border-slate-200">
+                        <div className="flex flex-wrap justify-between gap-1 pt-1 border-t border-slate-200">
                           <span className="text-slate-700 font-bold">ยอดปันผลแนะนำ (ปัดทุกๆ 1 หมื่น):</span>
                           <button
                             onClick={() => setCustomDividendTotal(suggestedMaxDividend)}
@@ -1592,22 +1623,22 @@ export default function AccountsPage() {
 
                       {/* Dividend Total Input & +/- 10,000 Stepper */}
                       <div>
-                        <div className="flex justify-between items-center mb-1">
+                        <div className="flex flex-wrap justify-between items-center gap-1.5 mb-1.5">
                           <label className="text-xs font-bold text-slate-600 uppercase">
                             ระบุยอดรวมที่นำมาแบ่งปันผล (บาท)
                           </label>
-                          <div className="flex gap-1">
+                          <div className="flex gap-1.5">
                             <button
                               type="button"
                               onClick={() => setCustomDividendTotal(Math.max(0, activeDividendTotal - 10000))}
-                              className="text-[11px] font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1 rounded-lg transition cursor-pointer"
+                              className="text-xs font-bold bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-700 px-3 py-1.5 rounded-lg transition cursor-pointer"
                             >
                               -10,000
                             </button>
                             <button
                               type="button"
                               onClick={() => setCustomDividendTotal(activeDividendTotal + 10000)}
-                              className="text-[11px] font-bold bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 px-2.5 py-1 rounded-lg transition cursor-pointer"
+                              className="text-xs font-bold bg-emerald-50 hover:bg-emerald-100 active:scale-95 text-emerald-700 border border-emerald-200 px-3 py-1.5 rounded-lg transition cursor-pointer"
                             >
                               +10,000
                             </button>
@@ -1615,32 +1646,35 @@ export default function AccountsPage() {
                         </div>
                         <input
                           type="number"
+                          inputMode="decimal"
                           step="10000"
                           value={activeDividendTotal}
                           onChange={e => setCustomDividendTotal(Math.max(0, Number(e.target.value) || 0))}
-                          className="w-full border-2 border-emerald-200 rounded-2xl px-4 py-2.5 font-black text-2xl text-emerald-900 outline-none focus:border-emerald-600 bg-emerald-50/30"
+                          className="w-full border-2 border-emerald-200 rounded-2xl px-4 py-2.5 font-black text-xl sm:text-2xl text-emerald-900 outline-none focus:border-emerald-600 bg-emerald-50/30"
                         />
                       </div>
 
                       {/* 2 Equal Shares Breakdown (50% / 50%) */}
-                      <div className="grid grid-cols-2 gap-3">
-                        <div className="p-3.5 rounded-2xl bg-blue-50/70 border border-blue-200">
-                          <div className="flex items-center gap-1.5 text-xs font-bold text-blue-800 mb-1">
-                            <UsersThree weight="fill" className="text-base" /> เต้ย + โอปอ (50%)
+                      <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
+                        <div className="p-3 sm:p-3.5 rounded-2xl bg-blue-50/70 border border-blue-200">
+                          <div className="flex items-center gap-1 text-[11px] sm:text-xs font-bold text-blue-800 mb-1">
+                            <UsersThree weight="fill" className="text-sm sm:text-base shrink-0" />
+                            <span className="truncate">เต้ย + โอปอ (50%)</span>
                           </div>
-                          <div className="text-xl font-black text-blue-900">฿{fmt(shareToeyOpor)}</div>
+                          <div className="text-lg sm:text-xl font-black text-blue-900">฿{fmt(shareToeyOpor)}</div>
                         </div>
-                        <div className="p-3.5 rounded-2xl bg-purple-50/70 border border-purple-200">
-                          <div className="flex items-center gap-1.5 text-xs font-bold text-purple-800 mb-1">
-                            <UsersThree weight="fill" className="text-base" /> พี่วิว + พี่แฮม (50%)
+                        <div className="p-3 sm:p-3.5 rounded-2xl bg-purple-50/70 border border-purple-200">
+                          <div className="flex items-center gap-1 text-[11px] sm:text-xs font-bold text-purple-800 mb-1">
+                            <UsersThree weight="fill" className="text-sm sm:text-base shrink-0" />
+                            <span className="truncate">พี่วิว + พี่แฮม (50%)</span>
                           </div>
-                          <div className="text-xl font-black text-purple-900">฿{fmt(shareViewHam)}</div>
+                          <div className="text-lg sm:text-xl font-black text-purple-900">฿{fmt(shareViewHam)}</div>
                         </div>
                       </div>
 
                       {/* Remaining Balance After Dividend */}
                       <div
-                        className={`p-3.5 rounded-2xl border-2 flex justify-between items-center ${
+                        className={`p-3.5 rounded-2xl border-2 flex flex-col sm:flex-row sm:justify-between sm:items-center gap-1.5 ${
                           remainingAfterDividend >= MIN_RESERVE_BALANCE
                             ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
                             : 'bg-red-50 border-red-200 text-red-900'
@@ -1657,7 +1691,7 @@ export default function AccountsPage() {
                         <span className="text-xl font-black">฿{fmt(remainingAfterDividend)}</span>
                       </div>
 
-                      <div className="grid grid-cols-2 gap-2">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                         <div>
                           <label className="block text-[11px] font-bold text-slate-500 mb-1">วันที่แบ่งปันผล</label>
                           <input
@@ -1686,34 +1720,36 @@ export default function AccountsPage() {
               <button
                 disabled={loading || (dividendMode === 'distribute' && activeDividendTotal <= 0)}
                 onClick={handleDistributeDividend}
-                className="mt-5 w-full py-3.5 bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-300 text-white font-black rounded-xl shadow-md shadow-emerald-200 transition text-sm cursor-pointer disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                className="mt-5 w-full py-3.5 bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-300 text-white font-black rounded-xl shadow-md shadow-emerald-200 transition text-xs sm:text-sm cursor-pointer disabled:cursor-not-allowed flex items-center justify-center gap-2 px-3"
               >
-                <HandCoins weight="fill" className="text-lg" />
-                {dividendMode === 'skip'
-                  ? 'ยืนยันยังไม่แบ่งปันผลในรอบนี้'
-                  : `บันทึกแบ่งปันผล (ก้อนละ ฿${fmt(shareToeyOpor)}) & ตัดยอดบัญชี`}
+                <HandCoins weight="fill" className="text-lg shrink-0" />
+                <span className="truncate">
+                  {dividendMode === 'skip'
+                    ? 'ยืนยันยังไม่แบ่งปันผลในรอบนี้'
+                    : `บันทึกแบ่งปันผล (ก้อนละ ฿${fmt(shareToeyOpor)})`}
+                </span>
               </button>
             </div>
           </div>
 
           {/* ==================== SECTION 4: ประวัติการเคลียร์ทุกยอดบิล ==================== */}
-          <div className="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200">
+          <div id="step-4-history" className="bg-white rounded-3xl p-4 sm:p-6 shadow-sm border border-slate-200 scroll-mt-20">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100 mb-4">
-              <h3 className="text-lg font-black text-slate-800 flex items-center gap-2">
-                <Clock weight="fill" className="text-purple-600 text-xl" />
+              <h3 className="text-base sm:text-lg font-black text-slate-800 flex items-center gap-2">
+                <Clock weight="fill" className="text-purple-600 text-xl shrink-0" />
                 ประวัติการเคลียร์ทุกยอดบิล ({filteredHistory.length} รายการ)
               </h3>
-              <div className="flex flex-wrap gap-1.5">
+              <div className="flex gap-1.5 overflow-x-auto no-scrollbar pb-1 sm:pb-0">
                 {[
                   { id: 'ALL', label: 'ทั้งหมด' },
-                  { id: 'PROJECT_LABOR', label: '1. เคลียร์วัดหน้างาน/คุมงาน' },
-                  { id: 'BANK_RECONCILE', label: '2. เคลียร์เงินภาพรวม (Drift)' },
+                  { id: 'PROJECT_LABOR', label: '1. เคลียร์วัด/คุมงาน' },
+                  { id: 'BANK_RECONCILE', label: '2. เทียบธนาคาร (Drift)' },
                   { id: 'DIVIDEND_SHARE', label: '3. แบ่งเงินปันผล' }
                 ].map(tab => (
                   <button
                     key={tab.id}
                     onClick={() => setHistoryFilter(tab.id as any)}
-                    className={`px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer ${
+                    className={`px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer whitespace-nowrap shrink-0 ${
                       historyFilter === tab.id
                         ? 'bg-slate-800 text-white'
                         : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
@@ -2009,6 +2045,7 @@ export default function AccountsPage() {
               <option value="2025">2025</option>
               <option value="2026">2026</option>
               <option value="2027">2027</option>
+              <option value="2028">2028</option>
             </select>
             <select
               value={filterMonth}
@@ -2232,10 +2269,11 @@ export default function AccountsPage() {
                   </div>
                   <input
                     type="number"
+                    inputMode="decimal"
                     value={form.amount}
                     onChange={e => setForm({ ...form, amount: e.target.value })}
                     placeholder="0.00"
-                    className={`w-full border border-slate-200 rounded-2xl pl-10 pr-5 py-4 outline-none font-black text-3xl focus:ring-2 focus:ring-blue-100 focus:border-blue-400 transition ${
+                    className={`w-full border border-slate-200 rounded-2xl pl-10 pr-5 py-3.5 sm:py-4 outline-none font-black text-2xl sm:text-3xl focus:ring-2 focus:ring-blue-100 focus:border-blue-400 transition ${
                       form.type === 'Income' ? 'text-green-600 bg-green-50/30' : 'text-slate-800 bg-slate-50'
                     }`}
                   />
@@ -2343,8 +2381,7 @@ export default function AccountsPage() {
       {/* ==================== HIDDEN A4 PDF TEMPLATE FOR CLEARING DOCUMENTS ==================== */}
       <div
         id="clearing-pdf-template"
-        className="bg-white text-black p-10 w-[850px] absolute left-[-9999px]"
-        style={{ fontFamily: 'Prompt, sans-serif' }}
+        className="bg-white text-black p-10 w-[850px] absolute left-[-9999px] font-sans"
       >
         {pdfRecord && (
           <div>

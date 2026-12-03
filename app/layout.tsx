@@ -1,13 +1,44 @@
 import type { Metadata, Viewport } from 'next';
-import { Prompt, Libre_Barcode_39_Text } from 'next/font/google';
+import {
+  IBM_Plex_Sans_Thai,
+  Kanit,
+  Anuphan,
+  Prompt,
+  Plus_Jakarta_Sans,
+  Libre_Barcode_39_Text
+} from 'next/font/google';
 import './globals.css';
 import { AuthProvider } from '@/components/AuthProvider';
 import { AnalyticsTracker } from '@/components/AnalyticsTracker';
 
+const ibmPlexThai = IBM_Plex_Sans_Thai({
+  subsets: ['thai', 'latin'],
+  weight: ['300', '400', '500', '600', '700'],
+  variable: '--font-ibm-thai',
+});
+
+const kanit = Kanit({
+  subsets: ['thai', 'latin'],
+  weight: ['300', '400', '500', '600', '700'],
+  variable: '--font-kanit',
+});
+
+const anuphan = Anuphan({
+  subsets: ['thai', 'latin'],
+  weight: ['300', '400', '500', '600', '700'],
+  variable: '--font-anuphan',
+});
+
 const promptConfig = Prompt({
   subsets: ['thai', 'latin'],
-  weight: ['300', '400', '500', '600', '700', '800'],
+  weight: ['300', '400', '500', '600', '700'],
   variable: '--font-prompt',
+});
+
+const jakarta = Plus_Jakarta_Sans({
+  subsets: ['latin'],
+  weight: ['400', '500', '600', '700', '800'],
+  variable: '--font-jakarta',
 });
 
 const barcode = Libre_Barcode_39_Text({
@@ -50,6 +81,9 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
+  maximumScale: 5,
+  viewportFit: 'cover',
+  themeColor: '#f6f8fb',
 };
 
 export default function RootLayout({
@@ -58,8 +92,13 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="th" className={`${promptConfig.variable} ${barcode.variable}`} suppressHydrationWarning>
-      <body className="font-sans antialiased text-slate-800 bg-slate-50 min-h-screen pb-safe pt-safe" suppressHydrationWarning>
+    <html
+      lang="th"
+      data-font="ibm"
+      className={`${ibmPlexThai.variable} ${kanit.variable} ${anuphan.variable} ${promptConfig.variable} ${jakarta.variable} ${barcode.variable}`}
+      suppressHydrationWarning
+    >
+      <body className="antialiased text-slate-800 bg-[#f6f8fb] min-h-screen pb-safe pt-safe" suppressHydrationWarning>
         <AnalyticsTracker />
         <AuthProvider>
           {children}

@@ -277,6 +277,7 @@ export default function DashboardPage() {
             <option value="2025">2025</option>
             <option value="2026">2026</option>
             <option value="2027">2027</option>
+            <option value="2028">2028</option>
           </select>
           <select
             value={filterMonth}
@@ -301,69 +302,69 @@ export default function DashboardPage() {
 
       {/* Main Financial Cards: 1. ยอดในบัญชีปัจจุบัน, 2. รอจ่ายค่าวัด/ค่าคุม, 3. มูลค่าสต็อก */}
       <div className="grid lg:grid-cols-3 gap-5">
-        {/* Card 1: ยอดเงินคงเหลือในระบบบัญชีปัจจุบัน (ตรงกับหน้าบัญชี) */}
-        <div className="bg-gradient-to-br from-blue-950 via-blue-900 to-indigo-800 rounded-3xl p-6 text-white shadow-[0_10px_30px_rgba(34,34,86,0.25)] relative overflow-hidden flex flex-col justify-between group transition duration-500">
-          <div className="absolute top-0 right-0 p-3 opacity-[0.07] transform scale-[2.2] translate-x-6 -translate-y-6">
-            <Wallet weight="fill" className="text-9xl" />
-          </div>
-
+        {/* Card 1: ยอดเงินคงเหลือในระบบบัญชีปัจจุบัน (ตรงกับหน้าบัญชี — 2027 Soft Eye-Friendly Card) */}
+        <div className="bg-white rounded-3xl p-6 shadow-[0_8px_30px_rgba(15,23,42,0.04)] border border-slate-200/90 relative overflow-hidden flex flex-col justify-between group transition duration-500">
           <div>
             <div className="flex items-center justify-between gap-2 mb-3 relative">
-              <div className="flex items-center gap-2">
-                <div className="w-8 h-8 bg-white/10 rounded-lg flex items-center justify-center backdrop-blur-sm border border-white/10">
-                  <Bank weight="bold" className="text-blue-200" />
+              <div className="flex items-center gap-2.5">
+                <div className="w-9 h-9 bg-blue-50 rounded-xl flex items-center justify-center border border-blue-100">
+                  <Bank weight="duotone" className="text-blue-600 text-xl" />
                 </div>
-                <span className="text-blue-200 text-xs font-bold tracking-wide">ยอดคงเหลือในบัญชีปัจจุบัน</span>
+                <div>
+                  <span className="text-slate-800 text-sm font-black block leading-tight">ยอดคงเหลือในบัญชี</span>
+                  <span className="text-[11px] text-slate-400 font-medium">ยอดเงินในระบบบัญชีปัจจุบัน</span>
+                </div>
               </div>
               <Link
                 href="/accounts"
-                className="text-[11px] bg-white/15 hover:bg-white/25 px-2.5 py-1 rounded-lg font-bold text-white transition"
+                className="text-xs bg-blue-50 hover:bg-blue-100 text-blue-600 border border-blue-200/80 px-3 py-1.5 rounded-xl font-bold transition shrink-0"
               >
                 ดูบัญชี →
               </Link>
             </div>
 
-            <div className="text-blue-200/70 text-[11px] mb-0.5 relative font-bold uppercase tracking-wider">
-              ยอดเงินในระบบบัญชี (สะสมทั้งหมด)
-            </div>
-            <div className="text-4xl font-black relative tracking-tight text-emerald-300">
-              {allTimeNetBalance >= 0 ? '' : '-'}฿{fmt(Math.abs(allTimeNetBalance))}
-            </div>
-
-            {latestBankReconcile && (
-              <div className="mt-2 text-[11px] text-blue-200/90 flex flex-wrap items-center gap-2">
-                <span>เช็คธนาคารล่าสุด: {formatDate(latestBankReconcile.clear_date)}</span>
-                <span className="bg-white/10 px-2 py-0.5 rounded font-bold">
-                  ดริฟต์: {(latestBankReconcile.diff_amount || 0) > 0 ? '+' : ''}
-                  {fmt(latestBankReconcile.diff_amount || 0)}฿
-                </span>
+            <div className="bg-gradient-to-br from-blue-50/80 to-indigo-50/50 border border-blue-100 rounded-2xl p-4 my-2">
+              <div className="text-slate-500 text-[11px] mb-0.5 font-bold uppercase tracking-wider">
+                ยอดเงินคงเหลือสะสมทั้งหมด
               </div>
-            )}
+              <div className="text-3xl sm:text-4xl font-black tracking-tight text-blue-700">
+                {allTimeNetBalance >= 0 ? '' : '-'}฿{fmt(Math.abs(allTimeNetBalance))}
+              </div>
+              {latestBankReconcile && (
+                <div className="mt-2 pt-2 border-t border-blue-200/50 text-[11px] text-slate-600 flex flex-wrap items-center justify-between gap-2">
+                  <span>เช็คธนาคารล่าสุด: {formatDate(latestBankReconcile.clear_date)}</span>
+                  <span className="bg-white text-indigo-700 border border-indigo-100 px-2 py-0.5 rounded-md font-bold">
+                    ดริฟต์: {(latestBankReconcile.diff_amount || 0) > 0 ? '+' : ''}
+                    {fmt(latestBankReconcile.diff_amount || 0)}฿
+                  </span>
+                </div>
+              )}
+            </div>
           </div>
 
           {/* Monthly Filter Sub-box */}
-          <div className="mt-5 pt-3.5 border-t border-white/15 relative">
-            <div className="flex items-center justify-between text-[11px] text-blue-200 mb-2 font-bold">
+          <div className="mt-2 pt-3 border-t border-slate-100 relative">
+            <div className="flex items-center justify-between text-[11px] text-slate-500 mb-2 font-bold">
               <span>
-                สรุปเฉพาะเดือน:{' '}
+                สรุปเดือน:{' '}
                 {filterMonth ? `${monthNames[parseInt(filterMonth)]} ${filterYear}` : filterYear ? `ปี ${filterYear}` : 'ทั้งหมด'}
               </span>
-              <span>
+              <span className="text-slate-700">
                 สุทธิเดือนนี้: {monthlyNet >= 0 ? '+' : '-'}฿{fmt(Math.abs(monthlyNet))}
               </span>
             </div>
-            <div className="grid grid-cols-2 gap-3 bg-white/10 p-2.5 rounded-xl border border-white/10 text-xs">
+            <div className="grid grid-cols-2 gap-3 bg-slate-50 p-2.5 rounded-xl border border-slate-200/70 text-xs">
               <div>
-                <div className="flex items-center gap-1 text-emerald-300 font-bold text-[10px]">
+                <div className="flex items-center gap-1 text-emerald-600 font-bold text-[10px]">
                   <TrendUp weight="bold" /> รายรับเดือนนี้
                 </div>
-                <span className="font-black text-sm text-white">+{fmt(income)}</span>
+                <span className="font-black text-sm text-emerald-700">+{fmt(income)}</span>
               </div>
-              <div className="border-l border-white/15 pl-3">
-                <div className="flex items-center gap-1 text-red-300 font-bold text-[10px]">
+              <div className="border-l border-slate-200 pl-3">
+                <div className="flex items-center gap-1 text-red-500 font-bold text-[10px]">
                   <TrendDown weight="bold" /> รายจ่ายเดือนนี้
                 </div>
-                <span className="font-black text-sm text-white">-{fmt(expense)}</span>
+                <span className="font-black text-sm text-red-600">-{fmt(expense)}</span>
               </div>
             </div>
           </div>
@@ -608,8 +609,8 @@ export default function DashboardPage() {
                 ยังไม่มีรายการ
               </div>
             ) : (
-              recentAccounts.map(acc => (
-                <div key={acc.created_at + acc.amount} className="flex items-center px-5 py-3.5 hover:bg-slate-50 transition gap-3">
+              recentAccounts.map((acc, idx) => (
+                <div key={acc.id || `${acc.created_at}_${acc.amount}_${idx}`} className="flex items-center px-5 py-3.5 hover:bg-slate-50 transition gap-3">
                   <div
                     className={`w-9 h-9 rounded-xl flex items-center justify-center border shrink-0 ${
                       acc.type === 'Income' ? 'bg-emerald-50 border-emerald-100' : 'bg-red-50 border-red-100'

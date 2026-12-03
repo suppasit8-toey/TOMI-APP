@@ -1,33 +1,66 @@
 @import "tailwindcss";
 
-@theme {
-  --font-sans: var(--font-prompt), "sans-serif";
+@theme inline {
+  --font-sans: var(--active-font, var(--font-jakarta), var(--font-ibm-thai), sans-serif);
   --font-barcode: var(--font-barcode), cursive;
   
-  /* TOMI FILM Brand Blue (Deep Navy to Violet-Blue) */
-  --color-blue-50: #f0f2fb;
-  --color-blue-100: #e4e7f7;
-  --color-blue-200: #ccd3f0;
-  --color-blue-300: #aebce5;
-  --color-blue-400: #8ba0d8;
-  --color-blue-500: #6f80ca;
-  --color-blue-600: #545bb8;
-  --color-blue-700: #42439c;
-  --color-blue-800: #33337a;
-  --color-blue-900: #222256;
-  --color-blue-950: #151536;
+  /* 2027 Nordic Sapphire Blue (Rich, Refined, Soothing) */
+  --color-blue-50: #f0f4ff;
+  --color-blue-100: #dbe4ff;
+  --color-blue-200: #bac8ff;
+  --color-blue-300: #91a7ff;
+  --color-blue-400: #748ffc;
+  --color-blue-500: #5c7cfa;
+  --color-blue-600: #4263eb;
+  --color-blue-700: #364fc7;
+  --color-blue-800: #2b40a8;
+  --color-blue-900: #1e2e7a;
+  --color-blue-950: #131c4e;
+
+  /* 2027 Soft Indigo */
+  --color-indigo-50: #f3f0ff;
+  --color-indigo-100: #e5dbff;
+  --color-indigo-200: #d0bfff;
+  --color-indigo-500: #7950f2;
+  --color-indigo-600: #6741d9;
+  --color-indigo-700: #5f3dc4;
+  --color-indigo-800: #4c319e;
+  --color-indigo-900: #3b257d;
+
+  /* 2027 Jade Emerald (Easy on the eyes for Profit & Success) */
+  --color-emerald-50: #ebfbee;
+  --color-emerald-100: #d3f9d8;
+  --color-emerald-200: #b2f2bb;
+  --color-emerald-500: #2b8a3e;
+  --color-emerald-600: #0ca678;
+  --color-emerald-700: #099268;
+  --color-emerald-800: #087f5b;
+  --color-emerald-900: #066346;
+
+  /* 2027 Warm Gold Amber (For Pending / Alerts) */
+  --color-amber-50: #fff9db;
+  --color-amber-100: #fff3bf;
+  --color-amber-200: #ffec99;
+  --color-amber-500: #f59f00;
+  --color-amber-600: #e67700;
+  --color-amber-700: #d9480f;
+  --color-amber-800: #b45309;
+  --color-amber-900: #78350f;
+
+  /* 2027 Warm Pearl & Charcoal Slate Hierarchy */
+  --color-slate-50: #f6f8fb;
+  --color-slate-100: #edf1f7;
+  --color-slate-200: #e2e8f0;
+  --color-slate-300: #cbd5e1;
+  --color-slate-400: #8e98b0;
+  --color-slate-500: #5a657d;
+  --color-slate-600: #434d63;
+  --color-slate-700: #2c3548;
+  --color-slate-800: #1b2234;
+  --color-slate-900: #111726;
   
-  /* Neutral Grays - slightly cool */
-  --color-slate-50: #f5f6f8;
-  --color-slate-100: #eceef1;
-  --color-slate-200: #dfe2e7;
-  --color-slate-300: #c6cbd4;
-  --color-slate-700: #3c404c;
-  --color-slate-800: #212430;
-  --color-slate-900: #151722;
-  
-  --color-background: #f5f6f8;
-  --color-foreground: #212430;
+  --color-background: #f6f8fb;
+  --color-foreground: #1b2234;
 
   /* ─── Animations ─── */
   --animate-fade-in-up:    fade-in-up    0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
@@ -152,6 +185,20 @@
 .stagger-children > *:nth-child(5) { transition-delay: 400ms; }
 .stagger-children > *:nth-child(6) { transition-delay: 500ms; }
 
+/* Font Theme Presets */
+html[data-font="ibm"] {
+  --active-font: var(--font-jakarta), var(--font-ibm-thai), sans-serif;
+}
+html[data-font="kanit"] {
+  --active-font: var(--font-jakarta), var(--font-kanit), sans-serif;
+}
+html[data-font="anuphan"] {
+  --active-font: var(--font-jakarta), var(--font-anuphan), sans-serif;
+}
+html[data-font="prompt"] {
+  --active-font: var(--font-jakarta), var(--font-prompt), sans-serif;
+}
+
 @layer base {
   *, ::before, ::after {
     box-sizing: border-box;
@@ -162,21 +209,62 @@
     position: relative;
     -webkit-text-size-adjust: 100%;
     touch-action: auto;
+    font-family: var(--active-font, var(--font-jakarta), var(--font-ibm-thai), sans-serif) !important;
+  }
+
+  body, button, input, select, textarea, .font-sans {
+    font-family: var(--active-font, var(--font-jakarta), var(--font-ibm-thai), sans-serif) !important;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* Prevent iOS Safari auto-zoom on input focus (< 16px triggers zoom on iPhone) */
+  @media screen and (max-width: 768px) {
+    input:not([type="checkbox"]):not([type="radio"]),
+    select,
+    textarea {
+      font-size: 16px !important;
+    }
+  }
+
+  /* iPhone Safe Area Utilities */
+  .pb-safe {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  .pt-safe {
+    padding-top: env(safe-area-inset-top, 0px);
+  }
+  .mb-safe {
+    margin-bottom: env(safe-area-inset-bottom, 0px);
   }
 
   body {
     background-color: var(--color-background);
+    background-image:
+      radial-gradient(at 0% 0%, rgba(66, 99, 235, 0.05) 0px, transparent 48%),
+      radial-gradient(at 100% 0%, rgba(12, 166, 120, 0.04) 0px, transparent 48%),
+      radial-gradient(at 50% 100%, rgba(121, 80, 242, 0.03) 0px, transparent 50%);
+    background-attachment: fixed;
     color: var(--color-foreground);
-    @apply font-sans antialiased min-h-screen overscroll-y-none;
+    line-height: 1.55;
+    font-variant-numeric: tabular-nums;
+    @apply antialiased min-h-screen overscroll-y-none;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+  }
+
+  .font-black {
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  .font-extrabold {
+    font-weight: 700;
   }
 }
 
 /* Custom Scrollbar */
 ::-webkit-scrollbar { width: 6px; height: 6px; }
 ::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
 ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
