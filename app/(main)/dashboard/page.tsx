@@ -648,7 +648,7 @@ export default function DashboardPage() {
         <h3 className="font-bold text-slate-600 text-sm mb-3 flex items-center gap-2">
           <Sparkle weight="fill" className="text-amber-400" /> ทางลัดด่วน
         </h3>
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
+        <div className="grid grid-cols-2 md:grid-cols-5 gap-2">
           <Link
             href="/projects"
             className="bg-white hover:bg-blue-50 border border-slate-200 hover:border-blue-300 rounded-xl px-4 py-3 text-sm font-bold text-slate-700 hover:text-blue-700 transition-all flex items-center gap-2 shadow-sm"
@@ -666,6 +666,12 @@ export default function DashboardPage() {
             className="bg-white hover:bg-purple-50 border border-slate-200 hover:border-purple-300 rounded-xl px-4 py-3 text-sm font-bold text-slate-700 hover:text-purple-700 transition-all flex items-center gap-2 shadow-sm"
           >
             <Wallet weight="duotone" className="text-purple-500" /> เคลียร์บิล / บัญชี
+          </Link>
+          <Link
+            href="/annual-report"
+            className="bg-white hover:bg-indigo-50 border border-slate-200 hover:border-indigo-300 rounded-xl px-4 py-3 text-sm font-bold text-slate-700 hover:text-indigo-700 transition-all flex items-center gap-2 shadow-sm"
+          >
+            <ChartBar weight="duotone" className="text-indigo-500" /> รายงานประจำปี / Export
           </Link>
           <Link
             href="/quotations"

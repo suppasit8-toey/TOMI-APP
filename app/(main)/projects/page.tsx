@@ -76,6 +76,7 @@ export default function ProjectsPage() {
 
   // Export & Profit Report Modal for Completed Projects
   const [showExportModal, setShowExportModal] = useState(false);
+  const [exportModalTab, setExportModalTab] = useState<'all' | 'install'>('all');
 
   const loadData = async () => {
     setLoading(true);
@@ -182,6 +183,32 @@ export default function ProjectsPage() {
     },
     { income: 0, expense: 0, profit: 0, measure: 0, film: 0, supervise: 0, install: 0, other: 0 }
   );
+
+  // Installation-only items for completed projects
+  const completedInstallItems = completedProjectsList
+    .flatMap(b =>
+      b.allItems
+        .filter(
+          (t: any) =>
+            t.is_cost &&
+            Number(t.amount) > 0 &&
+            t.stage_name?.includes('ค่าติดตั้ง') &&
+            !t.stage_name?.includes('คุมงานติดตั้ง')
+        )
+        .map((t: any) => ({
+          id: t.id,
+          projectId: b.project.id,
+          projectName: b.project.name,
+          customerName: b.project.customer_name || '',
+          projectIncome: b.totalIncome,
+          actionDate: t.action_date || b.project.created_at,
+          detail: t.detail || t.stage_name || 'ค่าติดตั้ง',
+          amount: Number(t.amount) || 0,
+          evidenceUrl: t.evidence_url || ''
+        }))
+    )
+    .sort((a, b) => (b.actionDate || '').localeCompare(a.actionDate || ''));
+  const completedInstallProjectCount = new Set(completedInstallItems.map(i => i.projectId)).size;
 
   const submitPrj = async () => {
     if (!form.name) return Swal.fire('เตือน', 'กรุณาระบุชื่อโปรเจกต์', 'warning');
@@ -309,7 +336,11 @@ export default function ProjectsPage() {
         b.totalExpense,
         b.netProfit,
         `${b.marginPct.toFixed(1)}%`,
-        clearedMap[b.project.id] ? `เคลียร์แล้ว (${formatDate(clearedMap[b.project.id])})` : 'รอเคลียร์บิล'
+        clearedMap[b.project.id]
+          ? `เคลียร์แล้ว (${formatDate(clearedMap[b.project.id])})`
+          : b.measureCost <= 0 && b.superviseCost <= 0
+            ? 'เคลียร์แล้ว (ค่าวัด/คุมงาน 0 บาท)'
+            : 'รอเคลียร์บิล'
       ]);
     });
 
@@ -353,6 +384,36 @@ export default function ProjectsPage() {
       });
     });
 
+    // Sheet 3: Installation Fee Only (สรุปเฉพาะค่าติดตั้ง)
+    const installRows: any[][] = [
+      ['ลำดับ', 'วันที่', 'ชื่อโปรเจกต์', 'ลูกค้า', 'รายละเอียดค่าติดตั้ง', 'รายรับโปรเจกต์ (บาท)', 'ค่าติดตั้ง (บาท)', '% ของรายรับ']
+    ];
+
+    completedInstallItems.forEach((item, idx) => {
+      const pctOfIncome = item.projectIncome > 0 ? `${((item.amount / item.projectIncome) * 100).toFixed(1)}%` : '-';
+      installRows.push([
+        idx + 1,
+        formatDate(item.actionDate),
+        item.projectName,
+        item.customerName || '-',
+        item.detail,
+        item.projectIncome,
+        item.amount,
+        pctOfIncome
+      ]);
+    });
+
+    installRows.push([
+      '',
+      '',
+      `รวมทั้งหมด (${completedInstallItems.length} รายการ / ${completedInstallProjectCount} โปรเจกต์)`,
+      '',
+      '',
+      '',
+      completedSummary.install,
+      ''
+    ]);
+
     // @ts-ignore
     const wb = window.XLSX.utils.book_new();
     // @ts-ignore
@@ -360,9 +421,13 @@ export default function ProjectsPage() {
     // @ts-ignore
     const wsDetail = window.XLSX.utils.aoa_to_sheet(detailRows);
     // @ts-ignore
+    const wsInstall = window.XLSX.utils.aoa_to_sheet(installRows);
+    // @ts-ignore
     window.XLSX.utils.book_append_sheet(wb, wsSummary, 'สรุปกำไรแต่ละโปรเจกต์');
     // @ts-ignore
     window.XLSX.utils.book_append_sheet(wb, wsDetail, 'รายละเอียดค่าใช้จ่ายรายโปรเจกต์');
+    // @ts-ignore
+    window.XLSX.utils.book_append_sheet(wb, wsInstall, 'สรุปเฉพาะค่าติดตั้ง');
     const fileName = `TomiFilm_CompletedProjects_Profit_${new Date().toISOString().split('T')[0]}.xlsx`;
     // @ts-ignore
     window.XLSX.writeFile(wb, fileName);
@@ -583,6 +648,10 @@ export default function ProjectsPage() {
                     <span className="px-2 py-1 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 whitespace-nowrap">
                       🏷️ เคลียร์แล้ว ({formatDate(clearedMap[p.id])})
                     </span>
+                  ) : p.status === 'เสร็จสิ้น' && b.measureCost <= 0 && b.superviseCost <= 0 ? (
+                    <span className="px-2 py-1 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 whitespace-nowrap">
+                      🏷️ เคลียร์แล้ว
+                    </span>
                   ) : p.status === 'เสร็จสิ้น' ? (
                     <span className="px-2 py-1 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200 whitespace-nowrap">
                       ⏳ รอเคลียร์บิล
@@ -768,9 +837,113 @@ export default function ProjectsPage() {
               </div>
             </div>
 
+            {/* Modal Tabs */}
+            <div className="px-4 sm:px-6 pt-3 bg-white border-b border-slate-200 flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setExportModalTab('all')}
+                className={`px-4 py-2 text-xs sm:text-sm font-bold rounded-t-xl border-b-2 transition cursor-pointer ${
+                  exportModalTab === 'all'
+                    ? 'border-emerald-600 text-emerald-700 bg-emerald-50/50'
+                    : 'border-transparent text-slate-500 hover:text-slate-700'
+                }`}
+              >
+                สรุปกำไรทั้งหมด ({completedProjectsList.length})
+              </button>
+              <button
+                type="button"
+                onClick={() => setExportModalTab('install')}
+                className={`px-4 py-2 text-xs sm:text-sm font-bold rounded-t-xl border-b-2 transition cursor-pointer ${
+                  exportModalTab === 'install'
+                    ? 'border-indigo-600 text-indigo-700 bg-indigo-50/50'
+                    : 'border-transparent text-slate-500 hover:text-slate-700'
+                }`}
+              >
+                สรุปเฉพาะค่าติดตั้ง ({completedInstallItems.length} รายการ • ฿{fmt(completedSummary.install)})
+              </button>
+            </div>
+
             {/* Table Body */}
             <div className="flex-1 overflow-auto p-4 sm:p-6">
-              {completedProjectsList.length === 0 ? (
+              {exportModalTab === 'install' ? (
+                completedInstallItems.length === 0 ? (
+                  <div className="py-16 text-center text-slate-400">ยังไม่มีรายการค่าติดตั้งในงานที่เสร็จสิ้น</div>
+                ) : (
+                  <table className="w-full text-xs border-collapse border border-slate-200">
+                    <thead>
+                      <tr className="bg-indigo-900 text-white font-bold">
+                        <th className="p-2.5 border border-indigo-800 text-center w-10">#</th>
+                        <th className="p-2.5 border border-indigo-800 text-center w-28">วันที่</th>
+                        <th className="p-2.5 border border-indigo-800 text-left min-w-[180px]">โปรเจกต์</th>
+                        <th className="p-2.5 border border-indigo-800 text-left min-w-[180px]">รายละเอียดค่าติดตั้ง</th>
+                        <th className="p-2.5 border border-indigo-800 text-right">รายรับโปรเจกต์</th>
+                        <th className="p-2.5 border border-indigo-800 text-right text-amber-300">ค่าติดตั้ง</th>
+                        <th className="p-2.5 border border-indigo-800 text-right w-24">% ของรายรับ</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-200">
+                      {completedInstallItems.map((item, idx) => {
+                        const pctOfIncome = item.projectIncome > 0 ? (item.amount / item.projectIncome) * 100 : null;
+                        return (
+                          <tr key={item.id} className="hover:bg-indigo-50/40 transition">
+                            <td className="p-2.5 border border-slate-200 text-center font-bold text-slate-400">{idx + 1}</td>
+                            <td className="p-2.5 border border-slate-200 text-center text-slate-500 whitespace-nowrap">
+                              {formatDate(item.actionDate)}
+                            </td>
+                            <td className="p-2.5 border border-slate-200 font-bold text-slate-800">
+                              <div
+                                onClick={() => {
+                                  setShowExportModal(false);
+                                  router.push(`/projects/${item.projectId}`);
+                                }}
+                                className="hover:text-indigo-600 cursor-pointer underline"
+                              >
+                                {item.projectName}
+                              </div>
+                              {item.customerName && (
+                                <span className="text-[10px] text-slate-400 block font-normal">ลูกค้า: {item.customerName}</span>
+                              )}
+                            </td>
+                            <td className="p-2.5 border border-slate-200 text-slate-700">
+                              {item.detail}
+                              {item.evidenceUrl && (
+                                <a
+                                  href={item.evidenceUrl}
+                                  target="_blank"
+                                  rel="noreferrer"
+                                  className="ml-2 text-[10px] text-blue-600 hover:underline font-bold"
+                                >
+                                  [ดูสลิป]
+                                </a>
+                              )}
+                            </td>
+                            <td className="p-2.5 border border-slate-200 text-right text-slate-500">
+                              {item.projectIncome > 0 ? `฿${fmt(item.projectIncome)}` : '-'}
+                            </td>
+                            <td className="p-2.5 border border-slate-200 text-right font-black text-indigo-700 bg-indigo-50/50 text-sm">
+                              ฿{fmt(item.amount)}
+                            </td>
+                            <td className="p-2.5 border border-slate-200 text-right text-slate-500">
+                              {pctOfIncome !== null ? `${pctOfIncome.toFixed(1)}%` : '-'}
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                    <tfoot>
+                      <tr className="bg-slate-900 text-white font-black text-xs">
+                        <td colSpan={5} className="p-3 text-right border border-slate-700">
+                          รวมค่าติดตั้งทั้งหมด ({completedInstallItems.length} รายการ / {completedInstallProjectCount} โปรเจกต์)
+                        </td>
+                        <td className="p-3 text-right border border-slate-700 text-amber-300 text-sm">
+                          ฿{fmt(completedSummary.install)}
+                        </td>
+                        <td className="p-3 border border-slate-700"></td>
+                      </tr>
+                    </tfoot>
+                  </table>
+                )
+              ) : completedProjectsList.length === 0 ? (
                 <div className="py-16 text-center text-slate-400">ยังไม่มีโปรเจกต์ที่สถานะ &ldquo;เสร็จสิ้น&rdquo;</div>
               ) : (
                 <table className="w-full text-xs border-collapse border border-slate-200">

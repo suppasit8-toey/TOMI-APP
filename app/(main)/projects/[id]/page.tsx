@@ -340,6 +340,14 @@ export default function ProjectDetailPage() {
     return acc + ((s ? Number(s.cost_per_meter) : 0) * (f.amount_used || 0));
   }, 0);
 
+  const measureTotal = timeline
+    .filter(t => t.stage_name?.includes('วัดหน้างาน'))
+    .reduce((sum, t) => sum + (Number(t.amount) || 0), 0);
+  const superviseTotal = timeline
+    .filter(t => t.stage_name?.includes('คุมงานติดตั้ง'))
+    .reduce((sum, t) => sum + (Number(t.amount) || 0), 0);
+  const isAutoCleared = !clearedInfo && project.status === 'เสร็จสิ้น' && measureTotal <= 0 && superviseTotal <= 0;
+
   return (
     <div className="flex flex-col h-full absolute inset-0 bg-slate-50 z-40 overflow-y-auto outline-none no-scrollbar">
       <div className="sticky top-0 bg-white border-b flex justify-between items-center shadow-sm z-50 w-full p-3 sm:p-4">
@@ -347,11 +355,15 @@ export default function ProjectDetailPage() {
           <ArrowLeft weight="bold" className="mr-2" /> กลับ
         </button>
         <div className="flex items-center gap-2">
-          {clearedInfo && (
+          {clearedInfo ? (
             <span className="text-xs py-1 px-3 shadow-xs rounded-full font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
               🏷️ เคลียร์วัด/คุมงานแล้ว ({clearedInfo.clear_date})
             </span>
-          )}
+          ) : isAutoCleared ? (
+            <span className="text-xs py-1 px-3 shadow-xs rounded-full font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+              🏷️ เคลียร์วัด/คุมงานแล้ว
+            </span>
+          ) : null}
           <span className={`text-sm py-1 px-3 shadow-sm rounded-full font-bold ${getStatusColor(project.status)}`}>{project.status}</span>
           <button onClick={() => { setManualStatusValue(project.status); setShowManualStatus(true); }} className="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center transition">
             <PencilSimple weight="bold" />
@@ -406,6 +418,7 @@ export default function ProjectDetailPage() {
             const stepTrans = timeline.filter(t => t.stage_name.includes(s.title));
             const hasStep = stepTrans.length > 0;
             const isClearingStage = [1, 6].includes(s.id);
+            const stepTotalAmt = stepTrans.reduce((sum, t) => sum + (Number(t.amount) || 0), 0);
             const isLockedByClearing = isClearingStage && Boolean(clearedInfo);
             return (
               <div key={s.id} className="relative pl-8 pb-2 border-l-2 border-slate-200 last:border-0">
@@ -420,6 +433,10 @@ export default function ProjectDetailPage() {
                         clearedInfo ? (
                           <span className="text-[11px] bg-emerald-50 text-emerald-700 border border-emerald-200 px-2 py-0.5 rounded-full font-bold">
                             ✅ เคลียร์บิลแล้ว ({clearedInfo.clear_date})
+                          </span>
+                        ) : stepTotalAmt <= 0 ? (
+                          <span className="text-[11px] bg-emerald-50 text-emerald-700 border border-emerald-200 px-2 py-0.5 rounded-full font-bold">
+                            ✅ เคลียร์บิลแล้ว
                           </span>
                         ) : (
                           <span className="text-[11px] bg-amber-50 text-amber-700 border border-amber-200 px-2 py-0.5 rounded-full font-bold">

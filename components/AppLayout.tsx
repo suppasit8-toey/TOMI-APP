@@ -17,7 +17,8 @@ import {
   X,
   Globe,
   List,
-  TextAa
+  TextAa,
+  ChartBar
 } from '@phosphor-icons/react';
 import Link from 'next/link';
 
@@ -25,6 +26,7 @@ const navItems = [
   { id: '/dashboard', label: 'ภาพรวมร้าน', icon: SquaresFour, group: 'main' },
   { id: '/projects', label: 'โปรเจกต์ติดตั้ง', icon: Briefcase, group: 'main' },
   { id: '/accounts', label: 'บัญชี & เคลียร์บิล', icon: Wallet, group: 'main' },
+  { id: '/annual-report', label: 'รายงานประจำปี', icon: ChartBar, group: 'main' },
   { id: '/stock', label: 'สต็อกฟิล์ม', icon: Scroll, group: 'main' },
   { id: '/quotations', label: 'ใบเสนอราคา', icon: Receipt, group: 'tools' },
   { id: '/calculator', label: 'คำนวณตัดฟิล์ม', icon: Calculator, group: 'tools' },
